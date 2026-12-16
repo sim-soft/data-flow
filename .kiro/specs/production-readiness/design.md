@@ -390,18 +390,21 @@ final class NullLogger extends AbstractLogger
 
 The `SpoutExtractor`, `SpoutLoader`, and `SpoutIO` classes will have their `use`
 statements updated from `Box\Spout\*` to `OpenSpout\*` namespaces. The OpenSpout
-API is largely compatible with Box\Spout but uses different class names:
+API is largely compatible with Box\Spout but uses different class names. The
+mapping below targets OpenSpout ^5.0 (PHP 8.4+); v5 removed the v4
+`ReaderFactory`/`WriterFactory` classes and made `Style` immutable:
 
-| Box\Spout                                     | OpenSpout                                                          |
-|-----------------------------------------------|--------------------------------------------------------------------|
-| `ReaderEntityFactory::createReaderFromFile()` | `\OpenSpout\Reader\Common\Creator\ReaderFactory::createFromFile()` |
-| `WriterEntityFactory::createWriterFromFile()` | `\OpenSpout\Writer\Common\Creator\WriterFactory::createFromFile()` |
-| `WriterEntityFactory::createRowFromArray()`   | `\OpenSpout\Common\Entity\Row::fromValues()`                       |
-| `Box\Spout\Reader\ReaderInterface`            | `\OpenSpout\Reader\ReaderInterface`                                |
-| `Box\Spout\Writer\WriterInterface`            | `\OpenSpout\Writer\WriterInterface`                                |
-| `Box\Spout\Common\Entity\Cell`                | `\OpenSpout\Common\Entity\Cell`                                    |
-| `Box\Spout\Common\Entity\Style\Style`         | `\OpenSpout\Common\Entity\Style\Style`                             |
-| `StyleBuilder`                                | `\OpenSpout\Common\Entity\Style\Style` (direct construction)       |
+| Box\Spout                                     | OpenSpout                                                            |
+|-----------------------------------------------|----------------------------------------------------------------------|
+| `ReaderEntityFactory::createReaderFromFile()` | `new \OpenSpout\Reader\{XLSX,ODS,CSV}\Reader()`, picked by extension |
+| `WriterEntityFactory::createWriterFromFile()` | `new \OpenSpout\Writer\{XLSX,ODS,CSV}\Writer()`, picked by extension |
+| `WriterEntityFactory::createRowFromArray()`   | `Row::fromValues()` / `Row::fromValuesWithStyle()`                   |
+| `$row->getCells()`                            | `$row->cells`                                                        |
+| `Box\Spout\Reader\ReaderInterface`            | `\OpenSpout\Reader\ReaderInterface`                                  |
+| `Box\Spout\Writer\WriterInterface`            | `\OpenSpout\Writer\WriterInterface`                                  |
+| `Box\Spout\Common\Entity\Cell`                | `\OpenSpout\Common\Entity\Cell`                                      |
+| `Box\Spout\Common\Entity\Style\Style`         | `\OpenSpout\Common\Entity\Style\Style`                               |
+| `StyleBuilder`                                | `new Style()->withFontBold(true)` (immutable `with*` methods)        |
 
 ## Data Models
 

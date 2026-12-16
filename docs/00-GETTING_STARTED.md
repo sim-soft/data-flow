@@ -20,7 +20,7 @@ Nothing runs until you call `run()`.
 
 ## Requirements
 
-- PHP 8.3 or newer (check with `php -v`)
+- PHP 8.4 or newer (check with `php -v`)
 - [Composer](https://getcomposer.org)
 
 Reading and writing spreadsheets, querying databases, and scanning directories

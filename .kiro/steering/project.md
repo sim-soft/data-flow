@@ -1,6 +1,6 @@
 # Project Context
 
-**simsoft/data-flow** — composable ETL pipeline library for PHP ≥ 8.3.
+**simsoft/data-flow** — composable ETL pipeline library for PHP ≥ 8.4.
 
 ## Architecture
 
@@ -39,7 +39,7 @@ tests/                        # PHPUnit suite
 ## Dependencies
 
 See `composer.json`. Key: `phpoffice/phpspreadsheet`, `league/flysystem`,
-`symfony/cache`.
+`symfony/cache`, `openspout/openspout` (^5.0; v4 is blocked by `conflict`).
 Vendored: `simsoft/fliq` (DB ORM), `simsoft/spreadsheet`.
 
 ## Commands

@@ -5,6 +5,26 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Changed
+
+- **Breaking:** PHP 8.4 is now the minimum (was 8.3).
+- **Breaking:** Spout support now targets `openspout/openspout` ^5.0. OpenSpout
+  4
+  is blocked by the `conflict` block in `composer.json`. `SpoutIO` builds the
+  XLSX, ODS or CSV reader/writer from the file extension instead of the
+  `ReaderFactory`/`WriterFactory` classes v5 removed, uses the immutable
+  `Style::withFontBold()` with `Row::fromValuesWithStyle()`, and reads cells
+  from `Row::$cells` instead of the removed `Row::getCells()`.
+- CI runs the test suite on PHP 8.4 and 8.5.
+
+### Fixed
+
+- `new SpoutExtractor()` failed with
+  `Class "OpenSpout\Reader\Common\Creator\ReaderFactory" not found`
+  when OpenSpout 5 was installed.
+
 ## [3.1.1] - 2026-09-07
 
 ### Fixed

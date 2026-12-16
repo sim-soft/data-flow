@@ -4,10 +4,10 @@
 [![Tests](https://img.shields.io/github/actions/workflow/status/sim-soft/data-flow/ci.yml?branch=master&label=Tests)](https://github.com/sim-soft/data-flow/actions/workflows/ci.yml)
 [![PHPStan](https://img.shields.io/badge/PHPStan-level%208-brightgreen.svg)](https://phpstan.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
-[![PHP](https://img.shields.io/badge/PHP-%3E%3D8.3-8892BF.svg)](https://php.net)
+[![PHP](https://img.shields.io/badge/PHP-%3E%3D8.4-8892BF.svg)](https://php.net)
 [![Docs](https://img.shields.io/badge/Docs-sim--soft.github.io-blue.svg)](https://sim-soft.github.io/data-flow/)
 
-> A lightweight, composable ETL pipeline library for PHP 8.3+
+> A lightweight, composable ETL pipeline library for PHP 8.4+
 
 **DataFlow** helps you move data from one place to another — read from a
 source (database, CSV, API), transform it (filter, map, validate, enrich), and

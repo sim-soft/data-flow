@@ -11,16 +11,19 @@ use OpenSpout\Common\Exception\UnsupportedTypeException;
 use OpenSpout\Reader\CSV\Options as CSVReaderOptions;
 use OpenSpout\Reader\CSV\Reader as CSVReader;
 use OpenSpout\Reader\Exception\ReaderNotOpenedException;
+use OpenSpout\Reader\ODS\Reader as ODSReader;
 use OpenSpout\Reader\ReaderInterface;
 use OpenSpout\Reader\SheetInterface;
+use OpenSpout\Reader\XLSX\Reader as XLSXReader;
+use OpenSpout\Writer\AbstractWriterMultiSheets;
 use OpenSpout\Writer\Common\Entity\Sheet;
+use OpenSpout\Writer\CSV\Writer as CSVWriter;
 use OpenSpout\Writer\Exception\InvalidSheetNameException;
 use OpenSpout\Writer\Exception\SheetNotFoundException;
 use OpenSpout\Writer\Exception\WriterNotOpenedException;
+use OpenSpout\Writer\ODS\Writer as ODSWriter;
 use OpenSpout\Writer\WriterInterface;
-use OpenSpout\Writer\AbstractWriterMultiSheets;
-use OpenSpout\Reader\Common\Creator\ReaderFactory;
-use OpenSpout\Writer\Common\Creator\WriterFactory;
+use OpenSpout\Writer\XLSX\Writer as XLSXWriter;
 
 /**
  * Class SpoutIO
@@ -94,11 +97,13 @@ class SpoutIO
         $extension = strtolower(pathinfo($filepath, PATHINFO_EXTENSION));
 
         if ($extension === 'csv') {
-            $options = new CSVReaderOptions();
-            $options->FIELD_DELIMITER = $csvDelimiter;
-            $reader = new CSVReader($options);
+            $reader = new CSVReader(new CSVReaderOptions(FIELD_DELIMITER: $csvDelimiter));
+        } elseif ($extension === 'xlsx') {
+            $reader = new XLSXReader();
+        } elseif ($extension === 'ods') {
+            $reader = new ODSReader();
         } else {
-            $reader = ReaderFactory::createFromFile($filepath);
+            throw new UnsupportedTypeException("No readers supporting the given type: {$filepath}");
         }
 
         return new static($filepath, reader: $reader, csvDelimiter: $csvDelimiter);
@@ -113,7 +118,13 @@ class SpoutIO
      */
     public static function createFromFile(string $filepath): static
     {
-        return new static($filepath, writer: WriterFactory::createFromFile($filepath));
+        $writer = match (strtolower(pathinfo($filepath, PATHINFO_EXTENSION))) {
+            'csv' => new CSVWriter(),
+            'xlsx' => new XLSXWriter(),
+            'ods' => new ODSWriter(),
+            default => throw new UnsupportedTypeException("No writers supporting the given type: {$filepath}"),
+        };
+        return new static($filepath, writer: $writer);
     }
 
     /**
@@ -226,7 +237,7 @@ class SpoutIO
         foreach ($this->sheet($sheetNameOrIndex ??= 'Sheet1')->activeSheet->getRowIterator() as $index => $row) {
             if ($index === 1 && $this->headerExists && $this->headers === []) {
                 /** @var Cell $cell */
-                foreach ($row->getCells() as $cell) {
+                foreach ($row->cells as $cell) {
                     $this->headers[] = $cell->getValue();
                 }
                 continue;
@@ -234,13 +245,13 @@ class SpoutIO
 
             $data = [];
             if ($this->headers) {
-                foreach ($row->getCells() as $cellIndex => $cell) {
+                foreach ($row->cells as $cellIndex => $cell) {
                     if ($this->headers[$cellIndex] ?? false) {
                         $data[$this->headers[$cellIndex]] = $cell->getValue();
                     }
                 }
             } else {
-                foreach ($row->getCells() as $cell) {
+                foreach ($row->cells as $cell) {
                     $data[] = $cell->getValue();
                 }
             }
@@ -262,11 +273,10 @@ class SpoutIO
     public function addRow(array $data, ?Style $style = null, bool $bold = false): void
     {
         if ($style === null && $bold) {
-            $style = new Style();
-            $style->setFontBold();
+            $style = new Style()->withFontBold(true);
         }
 
-        $row = Row::fromValues($data, $style);
+        $row = $style === null ? Row::fromValues($data) : Row::fromValuesWithStyle($data, $style);
         $this->writer->addRow($row);
     }
 }

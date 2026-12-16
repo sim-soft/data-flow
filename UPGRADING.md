@@ -1,5 +1,33 @@
 # Upgrading Guide
 
+## Unreleased: PHP 8.4 and OpenSpout 5
+
+### Requirements
+
+- PHP 8.4 or newer.
+- If you use `SpoutExtractor`, `SpoutLoader` or `SpoutIO`, install OpenSpout
+  5.16 or newer:
+
+  ```bash
+  composer require openspout/openspout:^5.16
+  ```
+
+  OpenSpout 4 and 5.0-5.15 can no longer be installed alongside this library.
+
+### If you call OpenSpout directly
+
+OpenSpout 5 changed APIs that code extending `SpoutIO` or working with the
+reader from `getReader()` may use:
+
+- `ReaderFactory::createFromFile()` and `WriterFactory::createFromFile()` are
+  gone. Instantiate `OpenSpout\Reader\XLSX\Reader` (or `ODS`, `CSV`) and the
+  matching `Writer` class directly.
+- `Style` is immutable: replace `$style->setFontBold()` with
+  `$style = $style->withFontBold(true)`.
+- `Row::fromValues($values, $style)` no longer takes a style. Use
+  `Row::fromValuesWithStyle($values, $style)`.
+- `$row->getCells()` is replaced by the `$row->cells` property.
+
 ## From 3.1.0 to 3.1.1
 
 A bug fix, but it changes what your pipeline does when a source fails partway

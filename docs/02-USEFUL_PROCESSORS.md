@@ -1,6 +1,9 @@
+
 # Processors
 
-The package come with some useful processors.
+The package comes with the following processors.
+
+**Extractors** — where data comes from:
 
 1. [IterableExtractor](#IterableExtractor): Basic method to generate data
    stream.
@@ -10,7 +13,17 @@ The package come with some useful processors.
    from a given directory.
 4. [ActiveQueryExtractor](#ActiveQueryExtractor): Extract data from database via
    ActiveQuery.
-5. [SpoutLoader](#SpoutLoader): Load data into spreadsheet file. (.xlsx,.csv)
+5. [SpreadsheetExtractor](14-SPREADSHEET.md): Extract data from spreadsheet file
+   via PhpSpreadsheet. (.xlsx, .xls, .csv, .ods)
+
+**Loaders** — where data goes:
+
+6. [SpoutLoader](#SpoutLoader): Load data into spreadsheet file. (.xlsx,.csv)
+7. [SpreadsheetLoader](14-SPREADSHEET.md): Write a spreadsheet file via
+   PhpSpreadsheet, with cell formatting. (.xlsx, .csv)
+
+Each processor beyond `IterableExtractor` needs an extra Composer package; the
+requirement is listed in that processor's own section below.
 
 ## IterableExtractor
 
@@ -65,15 +78,20 @@ $dataSource = fn() => yield from range(1, 10);
 
 ## SpoutExtractor
 
-Extract data from spreadsheet file.
+Extract data from spreadsheet file. Powered
+by [OpenSpout](https://github.com/openspout/openspout).
+
+```bash
+composer require openspout/openspout
+```
 
 ```php
 use Simsoft\DataFlow\DataFlow;
 use Simsoft\DataFlow\Extractors\SpoutExtractor;
 
 (new DataFlow())
-    ->from(new SpoutExtractor('/path/to/file.xlsx')) // or .xls, .csv
-    ->load(function(array $row, string $sheetName) {
+    ->from(new SpoutExtractor('/path/to/file.xlsx')) // or .csv, .ods
+    ->load(function(array $row, int|string $key) {
         echo $row['name'] . "\n";  // use header name as key to access row content.
     })
     ->run();
@@ -82,6 +100,10 @@ use Simsoft\DataFlow\Extractors\SpoutExtractor;
 ## FileFinderExtractor
 
 Extract file and directory paths from a given directory.
+
+```bash
+composer require league/flysystem
+```
 
 ```php
 use League\Flysystem\DirectoryAttributes;
@@ -113,7 +135,7 @@ Extract file path only.
 ```php
 (new DataFlow())
     ->from((new FileFinderExtractor('/path/to/directory'))->recursive()->fileOnly()) // get file only.
-    ->load(function(FileAttributess $file) {
+    ->load(function(FileAttributes $file) {
         echo 'Is file' . $file->path() . "\n";
     })
     ->run();
@@ -128,8 +150,8 @@ Extract directory path only.
 
 ```php
 (new DataFlow())
-    ->from((new FileFinderExtractor('/path/to/directory'))->recursive()->directoryOnly()) // get file only.
-    ->load(function(FileAttributess $file) {
+    ->from((new FileFinderExtractor('/path/to/directory'))->recursive()->directoryOnly()) // get directory only.
+    ->load(function(DirectoryAttributes $file) {
         echo 'Is directory: ' . $file->path() . "\n";
     })
     ->run();
@@ -141,31 +163,35 @@ Extract directory path only.
 
 ## ActiveQueryExtractor
 
-Extract data from ActiveQuery.
+Extract data from database
+using [simsoft/fliq](https://github.com/sim-soft/fliq) — a high-performance
+Active Record / ORM for PHP. Both DataFlow and FLIQ are part of the Simsoft
+framework.
+
+```bash
+composer require simsoft/fliq
+```
 
 ```php
 use Simsoft\DataFlow\DataFlow;
 use Simsoft\DataFlow\Extractors\ActiveQueryExtractor;
-use Simsoft\DB\MySQL\Connection;
-use Simsoft\DB\MySQL\Model;
+use Simsoft\DB\Connection;
+use Simsoft\DB\Model;
 
-Connection::configure([
-    'default' => [
-        'driver' => 'mysql',
-        'host' => env('DB_HOST'),
-        'username' => env('DB_USERNAME'),
-        'password' => env('DB_PASSWORD'),
-        'port' => env('DB_PORT'),
-        'database' => env('DB_DATABASE'),
-        'charset' => 'utf8mb4',
-    ]
+Connection::add('mysql', [
+    'driver' => 'mysql',
+    'host' => env('DB_HOST'),
+    'username' => env('DB_USERNAME'),
+    'password' => env('DB_PASSWORD'),
+    'port' => env('DB_PORT'),
+    'database' => env('DB_DATABASE'),
+    'charset' => 'utf8mb4',
 ]);
 
 class User extends Model
 {
-    protected string $connection = 'default';
     protected string $table = 'user';
-    protected string|array $primaryKey = 'id';
+    protected array $fillable = ['name', 'email', 'status'];
 }
 
 $query = User::find()->where('status', 'active')->where('age', '>', 20);
@@ -182,9 +208,19 @@ $query = User::find()->where('status', 'active')->where('age', '>', 20);
 // Jane Doe is over 20 years old
 ```
 
+> **Using a different ORM?** Create your own extractor by extending
+`Simsoft\DataFlow\Extractor`.
+> See [Custom Processors](03-CUSTOMIZED_PROCESSOR.md) for how to build one.
+
 ## SpoutLoader
 
-Load data into spreadsheet file using **mapping** method.
+Load data into spreadsheet file using **mapping** method. Powered
+by [OpenSpout](https://github.com/openspout/openspout). Supports dry-run mode —
+when enabled, rows are processed but no file is written.
+
+```bash
+composer require openspout/openspout
+```
 
 ```php
 use Simsoft\DataFlow\DataFlow;
@@ -208,7 +244,7 @@ Load data into spreadsheet file using **callback** method.
 
 ```php
 use Simsoft\DataFlow\DataFlow;
-use Simsoft\DataFlow\Loaders\SpreadsheetLoader;
+use Simsoft\DataFlow\Loaders\SpoutLoader;
 
 $query = User::find()->where('status', 'active')->where('age', '>', 20);
 
@@ -220,9 +256,9 @@ $query = User::find()->where('status', 'active')->where('age', '>', 20);
             'Gender' => $model->gender,
             'Age' => $model->age,
             'Email' => $model->email,
-        ]
+        ];
     })
-    ->load((new SpoutLoader('/path/to/users.xlsx'))
+    ->load(new SpoutLoader('/path/to/users.xlsx'))
     ->run();
 ```
 
@@ -246,7 +282,7 @@ $generator = function() {
 
 (new DataFlow())
     ->from($generator())
-    ->load((new SpoutLoader('/path/to/members.xlsx'))
+    ->load(new SpoutLoader('/path/to/members.xlsx'))
     ->run();
 ```
 
@@ -270,8 +306,9 @@ $generator = function() {
 
 (new DataFlow())
     ->from($generator())
-    ->load((new SpoutLoader('/path/to/members.xlsx'))
-        ->withHeaders(['gender' => 'Member Gender', 'name' => 'Full Name', 'age'], 'Profile') // Set headers for Profile sheet.
+    ->load(
+        (new SpoutLoader('/path/to/members.xlsx'))
+            ->withHeaders(['gender' => 'Member Gender', 'name' => 'Full Name', 'age'], 'Profile') // Set headers for Profile sheet.
     )
     ->run();
 ```

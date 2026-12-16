@@ -1,38 +1,76 @@
 {
   "name": "simsoft/data-flow",
-  "description": "A simple ETL pipeline data flow.",
+  "description": "A lightweight, composable ETL (Extract, Transform, Load) pipeline library for PHP with fluent API, spreadsheet support, and flow control.",
   "keywords": [
     "etl",
-    "data flow",
-    "php",
-    "simsoft"
+    "pipeline",
+    "data-flow",
+    "extract",
+    "transform",
+    "load",
+    "data-processing",
+    "spreadsheet",
+    "csv",
+    "xlsx",
+    "iterator",
+    "streaming",
+    "batch",
+    "php"
   ],
   "type": "library",
   "require": {
-    "php": ">=8.2",
-    "phpoffice/phpspreadsheet": "*",
-    "league/flysystem": "^3.29",
-    "symfony/cache": "^7.2"
+    "php": ">=8.4",
+    "psr/log": "^3.0"
   },
   "license": "MIT",
+  "conflict": {
+    "openspout/openspout": "<5.16"
+  },
+  "suggest": {
+    "simsoft/fliq": "Required for ActiveQueryExtractor — high-performance Active Record / ORM",
+    "phpoffice/phpspreadsheet": "Required for SpreadsheetExtractor and SpreadsheetLoader",
+    "league/flysystem": "Required for FileFinderExtractor",
+    "symfony/cache": "Optional caching support for SpreadsheetLoader",
+    "openspout/openspout": "Required for SpoutExtractor and SpoutLoader (^5.16)"
+  },
   "autoload": {
     "psr-4": {
-      "Box\\Spout\\": "simsoft/box/spout/src/Spout/",
       "Simsoft\\DataFlow\\": "src",
-      "Simsoft\\DB\\MySQL\\": "simsoft/db-mysql/src/",
       "Simsoft\\Spreadsheet\\": "simsoft/spreadsheet/src/"
     }
   },
+  "autoload-dev": {
+    "psr-4": {
+      "Simsoft\\DataFlow\\Tests\\": "tests"
+    }
+  },
   "scripts": {
-    "test": "phpunit --display-deprecations --display-warnings tests",
+    "test": "phpunit -d memory_limit=512M --display-deprecations --display-warnings tests",
+    "coverage": [
+      "@putenv XDEBUG_MODE=coverage",
+      "phpunit -d memory_limit=512M --coverage-clover=coverage.xml --coverage-html=coverage --coverage-text tests"
+    ],
+    "coverage-check": [
+      "@coverage",
+      "php scripts/coverage-check.php"
+    ],
     "qc": [
       "phpstan analyse --memory-limit=512M",
       "phpmd src text phpmd.xml"
     ]
   },
+  "scripts-descriptions": {
+    "coverage": "Generate coverage reports (requires the pcov or xdebug extension)",
+    "coverage-check": "Generate coverage and fail if it drops below the floor"
+  },
   "require-dev": {
-    "phpunit/phpunit": ">=11",
-    "phpmd/phpmd": ">=2",
-    "phpstan/phpstan": ">=2"
+    "simsoft/fliq": "^1.0",
+    "phpoffice/phpspreadsheet": "^5.7",
+    "league/flysystem": "^3",
+    "symfony/cache": "^7.4",
+    "openspout/openspout": "^5.16",
+    "phpunit/phpunit": "^11",
+    "phpmd/phpmd": "^2.15",
+    "phpstan/phpstan": "^2.1"
   }
 }

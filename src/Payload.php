@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Simsoft\DataFlow;
 
 use ArrayAccess;
@@ -119,7 +121,6 @@ class Payload implements ArrayAccess
      */
     public function reset(): void
     {
-        unset($this->attributes);
         $this->attributes = $this->initAttributes;
     }
 }

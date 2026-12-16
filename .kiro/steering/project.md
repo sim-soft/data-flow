@@ -39,7 +39,8 @@ tests/                        # PHPUnit suite
 ## Dependencies
 
 See `composer.json`. Key: `phpoffice/phpspreadsheet`, `league/flysystem`,
-`symfony/cache`, `openspout/openspout` (^5.0; v4 is blocked by `conflict`).
+`symfony/cache`, `openspout/openspout` (^5.16; older versions are blocked by
+`conflict`).
 Vendored: `simsoft/fliq` (DB ORM), `simsoft/spreadsheet`.
 
 ## Commands

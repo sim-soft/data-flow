@@ -10,7 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 ### Changed
 
 - **Breaking:** PHP 8.4 is now the minimum (was 8.3).
-- **Breaking:** Spout support now targets `openspout/openspout` ^5.0. OpenSpout
+- **Breaking:** Spout support now targets `openspout/openspout` ^5.16. OpenSpout
   4
   is blocked by the `conflict` block in `composer.json`. `SpoutIO` builds the
   XLSX, ODS or CSV reader/writer from the file extension instead of the

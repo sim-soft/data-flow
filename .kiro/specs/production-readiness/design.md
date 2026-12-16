@@ -391,7 +391,7 @@ final class NullLogger extends AbstractLogger
 The `SpoutExtractor`, `SpoutLoader`, and `SpoutIO` classes will have their `use`
 statements updated from `Box\Spout\*` to `OpenSpout\*` namespaces. The OpenSpout
 API is largely compatible with Box\Spout but uses different class names. The
-mapping below targets OpenSpout ^5.0 (PHP 8.4+); v5 removed the v4
+mapping below targets OpenSpout ^5.16 (PHP 8.4+); v5 removed the v4
 `ReaderFactory`/`WriterFactory` classes and made `Style` immutable:
 
 | Box\Spout                                     | OpenSpout                                                            |

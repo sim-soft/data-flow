@@ -43,7 +43,7 @@ jobs:
 
   # The jobs above resolve to the newest release allowed by composer.json, so a
   # constraint that is too loose at the bottom goes unnoticed: declaring
-  # "openspout/openspout: ^5.0" while calling an API added in a later 5.x
+  # "openspout/openspout: ^5.16" while calling an API added in a later 5.x
   # installs fine here and fails for anyone pinned lower. This job installs the
   # oldest allowed version of every dependency so that gap surfaces in CI.
   #

@@ -5,13 +5,14 @@
 ### Requirements
 
 - PHP 8.4 or newer.
-- If you use `SpoutExtractor`, `SpoutLoader` or `SpoutIO`, install OpenSpout 5:
+- If you use `SpoutExtractor`, `SpoutLoader` or `SpoutIO`, install OpenSpout
+  5.16 or newer:
 
   ```bash
-  composer require openspout/openspout:^5.0
+  composer require openspout/openspout:^5.16
   ```
 
-  OpenSpout 4 can no longer be installed alongside this library.
+  OpenSpout 4 and 5.0-5.15 can no longer be installed alongside this library.
 
 ### If you call OpenSpout directly
 

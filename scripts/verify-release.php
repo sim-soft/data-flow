@@ -103,11 +103,11 @@ $check(
 );
 
 // SpoutIO targets the OpenSpout 5 API (no Creator factories, immutable Style,
-// Row::$cells). The conflict block in composer.json should keep resolution on v5+.
+// Row::$cells). The conflict block in composer.json should keep resolution on 5.16+.
 $spout = $resolved['openspout/openspout'] ?? '';
 $check(
-    'OpenSpout resolved to v5 or later',
-    $spout !== '' && version_compare(ltrim($spout, 'v'), '5.0.0', '>='),
+    'OpenSpout resolved to 5.16 or later',
+    $spout !== '' && version_compare(ltrim($spout, 'v'), '5.16.0', '>='),
     $spout === '' ? 'not installed' : $spout
 );
 
